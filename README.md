@@ -3,6 +3,9 @@
 A one-file web app (`index.html`). Open it in Chrome, Edge, Firefox or Safari. Nothing to install.
 
 ## What it does today
+- **Map, Satellite and Night views**, plus a **3D button** that tilts the map with real mountains and 3D buildings.
+- **Preview your drive in 3D**: fly along the route before you leave.
+- Remembers your recent places, with quick tips for first-time users.
 - Search places, or right-click / long-press the map for "directions from/to here". Drag pins to adjust.
 - Up to 3 routes compared side by side: time, arrival, traffic delay, distance, fuel litres, fuel cost and CO₂.
 - Live traffic flow on the map, live incidents (crashes, closures, roadworks) and jams highlighted on your route *(needs a free TomTom key)*.
@@ -19,7 +22,7 @@ A one-file web app (`index.html`). Open it in Chrome, Edge, Firefox or Safari. N
 Without a key, routing uses the free OSRM server (no traffic data).
 
 ## Data sources
-Map: OpenFreeMap / OpenStreetMap · Routing: OSRM, or TomTom with a key · Search: Photon · Traffic, incidents, along-route search: TomTom · Places without a key: Overpass (OpenStreetMap; it can be slow when busy) · Weather: Open-Meteo.
+Map: OpenFreeMap / OpenStreetMap · Routing: OSRM, or TomTom with a key · Search: Photon · Traffic, incidents, along-route search: TomTom · Places without a key: Overpass (OpenStreetMap; it can be slow when busy) · Weather: Open-Meteo · Satellite: Esri World Imagery · 3D terrain: Mapzen/AWS elevation tiles.
 
 ## Next steps to make it a real product
 1. **Host it** (GitHub Pages, Netlify or Vercel) so it opens from a link on any phone.
