@@ -102,6 +102,10 @@ h4{margin:18px 0 8px;font-size:15px}
 .tb b{font-size:14px}
 .tb span{font-size:11px;opacity:.8}
 .tb.on{background:#1d86f0;color:#fff;z-index:2}
+.car{border-radius:12px;padding:12px 14px;margin:6px 0 4px;background:#e8f1fc;border:1px solid #c5dbf5}
+.car b{display:block}
+body.night .car{background:#132538;border-color:#22415f}
+#carDlg p{color:var(--ink);font-size:14px}
 .favbtn{width:100%;margin:0 0 10px;border:1px solid var(--line);background:none;font-weight:700}
 .favbtn.on{background:#fff4c2;border-color:#f2c94c;color:#6b4e00}
 .sug{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
@@ -229,6 +233,16 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
  </div>
 </div>
 
+<dialog id="carDlg">
+ <h2>Open Roadwise when your phone connects to your car</h2>
+ <p>Use this link in an automation. It opens Roadwise with your most-used route ready, starting from where you are.</p>
+ <div class="row" style="margin:10px 0"><input id="carUrl" readonly><button id="carCopy" style="flex:none">Copy</button></div>
+ <label>iPhone (Shortcuts app)</label>
+ <p>1. Open Shortcuts, tap Automation, then + (New Automation).<br>2. Choose <b>CarPlay</b> (Connects), or <b>Bluetooth</b> and pick your car.<br>3. Choose <b>Run Immediately</b>.<br>4. Add the action <b>Open URLs</b> and paste the link.</p>
+ <label>Android</label>
+ <p>Samsung: Settings, Modes and Routines, Routines, +. If: <b>Bluetooth device connected</b> (your car). Then: <b>Open a website</b> with the link.<br>Other phones: use the Tasker app with a "Bluetooth connected" trigger and a "Browse URL" action.</p>
+ <div class="row" style="margin-top:16px"><button class="pri" id="carClose">Done</button></div>
+</dialog>
 <dialog id="setDlg">
  <h2>Settings</h2>
  <label for="keyIn">TomTom API key (for live traffic)</label>
@@ -664,7 +678,32 @@ const shortName=n=>String(n||'').split(',')[0];
 const slimR=r=>({...r,coords:r.coords.map(c=>[+c[0].toFixed(5),+c[1].toFixed(5)]),jams:[]});
 const samePlace=(a,b)=>a&&b&&hav(a.ll,b.ll)<300;
 function saveLast(){store.set('last',{from:S.from,to:S.to,routes:S.routes.slice(0,3).map(slimR),sel:S.sel,t:Date.now()})}
-function logTrip(){const h=store.get('hist',[]);h.push({from:S.from,to:S.to,t:Date.now()});store.set('hist',h.slice(-150))}
+function logTrip(){const h=store.get('hist',[]);h.push({from:S.from,to:S.to,t:Date.now()});store.set('hist',h.slice(-150));autoSaveMost()}
+function mostUsed(){
+ const g={};for(const h of store.get('hist',[])){if(!h.from||!h.to)continue;const k=shortName(h.from.name)+'→'+shortName(h.to.name);(g[k]||(g[k]={from:h.from,to:h.to,n:0})).n++}
+ const top=Object.values(g).sort((a,b)=>b.n-a.n)[0];
+ const favs=store.get('favs',[]);
+ if(top&&top.n>=2)return{from:top.from,to:top.to,n:top.n,fav:favFor(top.from,top.to)};
+ return favs[0]?{from:favs[0].from,to:favs[0].to,n:0,fav:favs[0]}:null;
+}
+function autoSaveMost(){
+ const m=mostUsed();if(!m||m.n<3||m.fav||!samePlace(m.from,S.from)||!samePlace(m.to,S.to))return;
+ const r=S.routes[S.sel],favs=store.get('favs',[]);
+ favs.unshift({id:Date.now(),name:shortName(S.from.name)+' → '+shortName(S.to.name),from:S.from,to:S.to,route:slimR(r),t:Date.now(),auto:true});
+ store.set('favs',favs.slice(0,20));renderRoutes();
+ toast('This is your most-used route, so it is now saved as a favourite and kept offline.',5000);
+ if(navigator.onLine)saveCorridor(r,'Most used: '+favs[0].name,true);
+}
+const CAR_URL=location.origin+location.pathname+'?go=most';
+function goMost(){
+ const m=mostUsed();if(!m){toast('Plan a trip a few times, or star a favourite, and Roadwise will remember your usual route.',6000);return}
+ toast('Your usual route: '+shortName(m.from.name)+' → '+shortName(m.to.name),5000);
+ const start=from=>{if(navigator.onLine)openTrip(from,m.to);else{const st=findStored(m.from,m.to);if(st)showStored(st.from,st.to,st.routes,0,st.label)}};
+ if(navigator.onLine&&navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(p=>{S.here=[p.coords.longitude,p.coords.latitude];
+   start(hav(S.here,m.to.ll)<500?m.to:{name:'My location',ll:S.here})},()=>start(m.from),{timeout:6000,enableHighAccuracy:true})
+ }else start(m.from);
+}
 const favFor=(f,t)=>store.get('favs',[]).find(x=>samePlace(x.from,f)&&samePlace(x.to,t));
 function findStored(f,t){
  const fv=favFor(f,t);if(fv)return{from:fv.from,to:fv.to,routes:[fv.route],label:'Favourite route, saved '+new Date(fv.t).toLocaleDateString()};
@@ -711,11 +750,14 @@ function renderHome(){
    h+=sug.map((x,i)=>'<div class="sug" data-k="s'+i+'"><span class="ic">✦</span><div><b>'+esc(shortName(x.from.name)+' → '+shortName(x.to.name))+'</b><span class="meta">'+esc(x.why)+'</span></div></div>').join('')}
   if(favs.length)h+='<h4>Favourite routes</h4>'+favs.map((f,i)=>'<div class="sug" data-k="f'+i+'"><span class="ic" style="background:#fff1c2">★</span><div><b>'+esc(f.name)+'</b><span class="meta">'+fmtDur(f.route.dur)+' · '+fmtKm(f.route.dist)+' · available offline</span></div><button class="x" data-del="'+f.id+'" title="Remove favourite" aria-label="Remove favourite">✕</button></div>').join('');
  }
+ const mu=mostUsed();
+ if(mu)h+='<div class="car"><b>Open your usual route when you get in the car</b><span class="meta">Usual route: '+esc(shortName(mu.from.name)+' → '+shortName(mu.to.name))+'</span><div class="row" style="margin-top:8px"><button id="goMost" class="pri">Go now</button><button id="carHow">Set up with my car</button></div></div>';
  h+='<div class="tips"'+(favs.length||sug.length?' style="margin-top:16px"':'')+'>'+
   '<div class="tip"><span class="n">1</span><div><b>Type where you\'re going</b>Or right-click (long-press on a phone) anywhere on the map.</div></div>'+
   (favs.length?'':'<div class="tip"><span class="n">2</span><div><b>Star the trips you take often</b>Favourite routes are kept on your phone and work offline.</div></div>')+
   '<div class="tip"><span class="n">'+(favs.length?2:3)+'</span><div><b>Preview the drive in 3D</b>Fly along your route over real terrain, on the map or satellite view.</div></div></div>';
  $('#p-routes').innerHTML=h;
+ $('#goMost')&&($('#goMost').onclick=goMost);$('#carHow')&&($('#carHow').onclick=()=>{$('#carUrl').value=CAR_URL;$('#carDlg').showModal()});
  $$('#p-routes .sug').forEach(el=>el.onclick=e=>{
   const del=e.target.closest('[data-del]');if(del){store.set('favs',store.get('favs',[]).filter(x=>x.id!=del.dataset.del));renderHome();return}
   const k=el.dataset.k;
@@ -796,7 +838,8 @@ $$('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p==='of
 {const last=store.get('last',null);
  if(!navigator.onLine&&last)showStored(last.from,last.to,last.routes,last.sel,'Saved route from '+new Date(last.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}));
  else renderHome();
- netState();}
+ netState();
+ if(new URLSearchParams(location.search).get('go')==='most'){history.replaceState(null,'',location.pathname);setTimeout(goMost,600)}}
 window.roadwise={map,S};
 
 /* ---------- tabs, sheet, settings ---------- */
@@ -805,7 +848,9 @@ $$('nav button').forEach(b=>b.onclick=()=>showPane(b.dataset.p));
 $('#grab').onclick=()=>$('#side').classList.toggle('min');
 const dlg=$('#setDlg');
 function openSettings(){$('#keyIn').value=cfg.key;$('#priceIn').value=cfg.price;$('#consIn').value=cfg.cons;$('#curIn').value=cfg.cur;dlg.showModal()}
-$('#setBtn').onclick=openSettings;$('#setCancel').onclick=()=>dlg.close();
+$('#setBtn').onclick=openSettings;
+$('#carClose').onclick=()=>$('#carDlg').close();
+$('#carCopy').onclick=async()=>{try{await navigator.clipboard.writeText(CAR_URL);toast('Link copied')}catch(e){$('#carUrl').select();toast('Select the link and copy it')}};$('#setCancel').onclick=()=>dlg.close();
 $('#setSave').onclick=()=>{const had=cfg.key;cfg.key=$('#keyIn').value.trim();cfg.price=+$('#priceIn').value||cfg.price;cfg.cons=+$('#consIn').value||cfg.cons;cfg.cur=$('#curIn').value||cfg.cur;store.set('cfg',cfg);dlg.close();
  if(cfg.key&&cfg.key!==had){setTraffic(true);toast('Live traffic on')}if(!cfg.key&&S.traffic)setTraffic(false);
  if(S.from&&S.to)route()};
