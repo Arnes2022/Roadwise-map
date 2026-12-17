@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b6bcb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Roadwise maps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -88,11 +90,25 @@ h4{margin:18px 0 8px;font-size:15px}
 #flyBar .pb i{display:block;height:100%;background:#4fb0ff;width:0}
 #flyBar button{min-height:36px;background:#fff;color:var(--ink);font-weight:700}
 .sugg .rec{color:var(--mute);font-size:12px;padding:8px 12px 4px;cursor:default;border:0}
+.favbtn{width:100%;margin:0 0 10px;border:1px solid var(--line);background:none;font-weight:700}
+.favbtn.on{background:#fff4c2;border-color:#f2c94c;color:#6b4e00}
+.sug{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.sug:hover{border-color:var(--acc)}
+.sug .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--soft)}
+.sug b{display:block}
+.sug .meta{margin:0}
+.sug .x{margin-left:auto;flex:none;min-height:32px;width:32px;padding:0;background:none;color:var(--mute)}
+#offBanner{position:absolute;left:12px;top:12px;z-index:4;background:#3b2f00;color:#ffe9a8;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;display:none;max-width:calc(100% - 200px)}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:8px 0}
+.pbar i{display:block;height:100%;width:0;background:var(--acc)}
+.stack2{display:grid;gap:8px;margin:10px 0}
+.saved{font-size:12px;font-weight:700;background:#fff1d6;color:#8a5600;border-radius:8px;padding:6px 10px;margin-bottom:10px}
 body.night{--bg:#12161b;--ink:#eef2f6;--mute:#9aa5b1;--line:#2a323b;--soft:#1d242c}
 body.night input,body.night select,body.night .sugg,body.night .chips button,body.night .fab button,body.night .seg,body.night #legend{background:#1d242c;color:var(--ink)}
 body.night button:hover{background:#2a323b}
 body.night .seg button.on,body.night .chips button.on{background:var(--acc);border-color:var(--acc)}
-body.night .keybox{background:#2b2410;border-color:#5c4a12}
+body.night .keybox,body.night .saved{background:#2b2410;border-color:#5c4a12;color:#ffe9a8}
+body.night .favbtn.on{background:#3b3210;color:#ffe08a;border-color:#6b5a1a}
 body.night .keybox button{background:#1d242c}
 body.night .tag:not(.g):not(.r):not(.a):not(.b){background:#2a323b}
 body.night .fab button.on,body.night .fly{background:var(--acc);color:#fff}
@@ -131,7 +147,7 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
  <aside id="side">
   <div id="grab" title="Expand or collapse"></div>
   <header>
-   <h1>Road<b>wise</b></h1>
+   <h1 id="logo" style="cursor:pointer" title="Home">Road<b>wise</b></h1>
    <button class="icon" id="setBtn" title="Settings and traffic key" aria-label="Settings">⚙</button>
   </header>
   <div class="trip">
@@ -149,6 +165,7 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
    <button data-p="leave">Best time to leave</button>
    <button data-p="along">Along the way</button>
    <button data-p="reports">Reports</button>
+   <button data-p="offline">Offline</button>
   </nav>
   <div id="panes">
    <section class="pane on" id="p-routes"><div class="tips">
@@ -170,6 +187,19 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
     <div id="rList"></div>
     <p class="note">Prototype: reports are saved in this browser only. Sharing them between drivers needs a small backend (see next steps).</p>
    </section>
+   <section class="pane" id="p-offline">
+    <div id="offState" class="meta" style="margin:0 0 10px"></div>
+    <div class="stack2">
+     <button class="pri" id="saveArea">Save the map on screen for offline</button>
+     <button id="saveRoute">Save the map along my route</button>
+    </div>
+    <div class="opts"><label><input type="checkbox" id="offSat"> Include satellite photos (much bigger download)</label></div>
+    <div id="offProg"></div>
+    <h4>Saved offline</h4>
+    <div id="offList"></div>
+    <button id="offClear" style="margin-top:10px">Delete all offline maps</button>
+    <p class="note">Works without internet: the app, saved map areas, your favourite routes, your last route with its directions, and your reports. Needs internet: search, new routes, traffic, weather and 3D terrain.</p>
+   </section>
   </div>
  </aside>
  <div id="map">
@@ -183,6 +213,7 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
   <div id="flyBar"><span id="flyTxt">Previewing your drive</span><div class="pb"><i id="flyPb"></i></div><button id="flyStop">Stop</button></div>
   <div id="legend">Traffic <i style="background:#2bb24c"></i>free <i style="background:#f59e0b"></i>slow <i style="background:#e4002b"></i>jam <i style="background:#7a0010"></i>closed</div>
   <div id="toast"></div>
+  <div id="offBanner">You're offline. Showing saved maps and routes.</div>
  </div>
 </div>
 
@@ -386,6 +417,7 @@ async function routeOSRM(){
   return{src:'osrm',coords:r.geometry.coordinates,dist:r.distance,dur:r.duration,delay:null,free:r.duration,jams:[],steps}});
 }
 async function route(){
+ if(!navigator.onLine){const f=findStored(S.from,S.to);if(f){showStored(f.from,f.to,f.routes,0,f.label);return}toast("You're offline. New routes need internet; your favourites and last route still work.",5000);return}
  $('#goBtn').disabled=true;$('#goBtn').textContent='Finding routes…';
  try{
   let rs;
@@ -397,7 +429,8 @@ async function route(){
   const all=rs.flatMap(r=>r.coords),bb=all.reduce((b,c)=>[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])],[180,90,-180,-90]);
   const narrow=matchMedia('(max-width:760px)').matches;
   map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:narrow?{top:60,bottom:innerHeight*.6,left:40,right:60}:{top:60,bottom:60,left:60,right:80},duration:800});
-  drawRoutes();renderRoutes();renderLeave();S.pois=[];renderPois();loadWeather();showPane('routes');
+  S.stored=null;drawRoutes();renderRoutes();renderLeave();S.pois=[];renderPois();loadWeather();showPane('routes');
+  saveLast();logTrip();
  }catch(e){toast('Could not find a route: '+e.message,5000)}
  finally{$('#goBtn').disabled=false;$('#goBtn').textContent='Find routes'}
 }
@@ -423,6 +456,9 @@ function renderRoutes(){
    '<div class="bar" title="Driving time vs traffic delay"><i style="width:'+fw+'%;background:#1d86f0"></i><i style="width:'+dw+'%;background:var(--red)"></i></div>'+
    '<div class="meta">Fuel ≈ '+L.toFixed(1)+' L · '+money(L*cfg.price)+' · CO₂ ≈ '+co2.toFixed(1)+' kg</div></div>'}).join('');
  const r=rs[S.sel];
+ const fv=favFor(S.from,S.to);
+ h=(S.stored?'<div class="saved">'+esc(S.stored)+'. Traffic and times are from when it was saved.</div>':'')+h;
+ h+='<button class="favbtn'+(fv?' on':'')+'" id="favBtn">'+(fv?'★ Favourite route (kept offline)':'☆ Save as favourite route')+'</button>';
  h+='<button class="fly" id="flyBtn">▶  Preview this drive in 3D</button>';
  if(r.src==='osrm')h+='<div class="keybox">These routes have <b>no live traffic</b>. Add a free TomTom key to see delays, jams on your route and the best time to leave.<br><button id="addKey">Add traffic key</button></div>';
  if(r.jams.length)h+='<h4>Slowdowns on this route</h4><ul class="steps">'+r.jams.map(j=>'<li><b>+'+fmtDur(j.delay)+'</b>'+esc({JAM:'Traffic jam',ROAD_WORK:'Roadworks',ROAD_CLOSURE:'Road closed'}[j.cat]||'Slow traffic')+'</li>').join('')+'</ul>';
@@ -431,6 +467,7 @@ function renderRoutes(){
  $$('#p-routes .card').forEach(c=>{c.onclick=()=>selectRoute(+c.dataset.i);c.onkeydown=e=>{if(e.key==='Enter')selectRoute(+c.dataset.i)}});
  $('#addKey')&&($('#addKey').onclick=openSettings);
  $('#flyBtn').onclick=startFly;
+ $('#favBtn').onclick=toggleFav;
 }
 
 /* ---------- best time to leave ---------- */
@@ -568,6 +605,146 @@ function renderReports(){
  $$('#rList .poi').forEach(el=>el.onclick=()=>{const r=S.reports.find(y=>y.id==el.dataset.id);map.flyTo({center:r.ll,zoom:15})});
 }
 setInterval(saveReports,60000);
+
+/* ---------- saved routes, favourites, suggestions ---------- */
+const shortName=n=>String(n||'').split(',')[0];
+const slimR=r=>({...r,coords:r.coords.map(c=>[+c[0].toFixed(5),+c[1].toFixed(5)]),jams:[]});
+const samePlace=(a,b)=>a&&b&&hav(a.ll,b.ll)<300;
+function saveLast(){store.set('last',{from:S.from,to:S.to,routes:S.routes.slice(0,3).map(slimR),sel:S.sel,t:Date.now()})}
+function logTrip(){const h=store.get('hist',[]);h.push({from:S.from,to:S.to,t:Date.now()});store.set('hist',h.slice(-150))}
+const favFor=(f,t)=>store.get('favs',[]).find(x=>samePlace(x.from,f)&&samePlace(x.to,t));
+function findStored(f,t){
+ const fv=favFor(f,t);if(fv)return{from:fv.from,to:fv.to,routes:[fv.route],label:'Favourite route, saved '+new Date(fv.t).toLocaleDateString()};
+ const l=store.get('last',null);if(l&&samePlace(l.from,f)&&samePlace(l.to,t))return{from:l.from,to:l.to,routes:l.routes,label:'Saved route from '+new Date(l.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})};
+ return null;
+}
+function showStored(from,to,routes,sel,label){
+ S.from=from;S.to=to;$('#from').value=from.name;$('#to').value=to.name;mFrom.setLngLat(from.ll).addTo(map);mTo.setLngLat(to.ll).addTo(map);
+ S.routes=routes;S.sel=sel||0;S.stored=label;S.leave=null;
+ const all=routes.flatMap(r=>r.coords),bb=all.reduce((b,c)=>[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])],[180,90,-180,-90]);
+ map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:60,duration:0});
+ drawRoutes();renderRoutes();renderLeave();S.pois=[];renderPois();if(navigator.onLine)loadWeather();showPane('routes');
+}
+function toggleFav(){
+ let favs=store.get('favs',[]);const ex=favFor(S.from,S.to);
+ if(ex){favs=favs.filter(x=>x.id!==ex.id);store.set('favs',favs);toast('Removed from favourites');renderRoutes();return}
+ const r=S.routes[S.sel];
+ favs.unshift({id:Date.now(),name:shortName(S.from.name)+' → '+shortName(S.to.name),from:S.from,to:S.to,route:slimR(r),t:Date.now()});
+ store.set('favs',favs.slice(0,20));renderRoutes();
+ if(navigator.onLine){toast('Saved as favourite. Downloading its map for offline use…',4000);saveCorridor(r,'Favourite: '+favs[0].name,true)}
+ else toast('Saved as favourite');
+}
+function openTrip(f,t){
+ if(navigator.onLine){S.from=null;S.to=null;setPlace('from',f);setPlace('to',t,true);return}
+ const st=findStored(f,t);if(st)showStored(st.from,st.to,st.routes,0,st.label);else toast("You're offline and this trip isn't saved.");
+}
+function suggestions(){
+ const favs=store.get('favs',[]),hist=store.get('hist',[]),now=new Date(),hr=now.getHours(),wk=[0,6].includes(now.getDay());
+ const g={};
+ for(const h of hist){if(!h.from||!h.to)continue;const k=shortName(h.from.name)+'→'+shortName(h.to.name);const d=new Date(h.t);
+  const x=g[k]||(g[k]={from:h.from,to:h.to,n:0,near:0,last:0});x.n++;x.last=Math.max(x.last,h.t);
+  if(Math.abs(d.getHours()-hr)<=1&&[0,6].includes(d.getDay())===wk)x.near++}
+ return Object.values(g).filter(x=>!favFor(x.from,x.to)&&(x.n>=2||x.near>=1)).map(x=>({...x,score:x.n+x.near*3+(Date.now()-x.last<864e5?1:0)})).sort((a,b)=>b.score-a.score).slice(0,3)
+  .map(x=>({...x,why:x.near?'You usually make this trip around this time':'You\'ve made this trip '+x.n+' times'}));
+}
+function renderHome(){
+ S.routes=[];S.stored=null;drawRoutes();
+ const favs=store.get('favs',[]),sug=suggestions(),last=store.get('last',null);
+ let h='';
+ const lastOk=last&&Date.now()-last.t<2*864e5&&!favFor(last.from,last.to);
+ if(favs.length||sug.length||lastOk){
+  if(sug.length||lastOk){h+='<h4 style="margin-top:0">Suggested for you</h4>';
+   if(lastOk)h+='<div class="sug" data-k="last"><span class="ic">↺</span><div><b>'+esc(shortName(last.from.name)+' → '+shortName(last.to.name))+'</b><span class="meta">Continue your last trip · '+fmtDur(last.routes[0].dur)+'</span></div></div>';
+   h+=sug.map((x,i)=>'<div class="sug" data-k="s'+i+'"><span class="ic">✦</span><div><b>'+esc(shortName(x.from.name)+' → '+shortName(x.to.name))+'</b><span class="meta">'+esc(x.why)+'</span></div></div>').join('')}
+  if(favs.length)h+='<h4>Favourite routes</h4>'+favs.map((f,i)=>'<div class="sug" data-k="f'+i+'"><span class="ic" style="background:#fff1c2">★</span><div><b>'+esc(f.name)+'</b><span class="meta">'+fmtDur(f.route.dur)+' · '+fmtKm(f.route.dist)+' · available offline</span></div><button class="x" data-del="'+f.id+'" title="Remove favourite" aria-label="Remove favourite">✕</button></div>').join('');
+ }
+ h+='<div class="tips"'+(favs.length||sug.length?' style="margin-top:16px"':'')+'>'+
+  '<div class="tip"><span class="n">1</span><div><b>Type where you\'re going</b>Or right-click (long-press on a phone) anywhere on the map.</div></div>'+
+  (favs.length?'':'<div class="tip"><span class="n">2</span><div><b>Star the trips you take often</b>Favourite routes are kept on your phone and work offline.</div></div>')+
+  '<div class="tip"><span class="n">'+(favs.length?2:3)+'</span><div><b>Preview the drive in 3D</b>Fly along your route over real terrain, on the map or satellite view.</div></div></div>';
+ $('#p-routes').innerHTML=h;
+ $$('#p-routes .sug').forEach(el=>el.onclick=e=>{
+  const del=e.target.closest('[data-del]');if(del){store.set('favs',store.get('favs',[]).filter(x=>x.id!=del.dataset.del));renderHome();return}
+  const k=el.dataset.k;
+  if(k==='last'){if(navigator.onLine)openTrip(last.from,last.to);else showStored(last.from,last.to,last.routes,last.sel,'Saved route from '+new Date(last.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}))}
+  else if(k[0]==='s'){const x=sug[+k.slice(1)];openTrip(x.from,x.to)}
+  else{const f=favs[+k.slice(1)];if(navigator.onLine)openTrip(f.from,f.to);else showStored(f.from,f.to,[f.route],0,'Favourite route, saved '+new Date(f.t).toLocaleDateString())}
+ });
+}
+$('#logo').onclick=()=>{mFrom.remove();mTo.remove();S.from=S.to=null;$('#from').value='';$('#to').value='';showPane('routes');renderHome()};
+
+/* ---------- offline maps ---------- */
+const OFF='rw-offline',SAT_T='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const lon2x=(lon,z)=>Math.max(0,Math.min(2**z-1,Math.floor((lon+180)/360*2**z)));
+const lat2y=(lat,z)=>{const r=Math.max(-85,Math.min(85,lat))*Math.PI/180;return Math.max(0,Math.min(2**z-1,Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)))};
+async function baseAssets(){
+ const urls=new Set(['./','./index.html','https://tiles.openfreemap.org/planet']);let vt=null;
+ for(const su of [STYLES.map,STYLES.night]){
+  try{const st=await (await fetch(su)).json();urls.add(su);
+   if(st.sprite){const sp=Array.isArray(st.sprite)?st.sprite.map(x=>x.url):[st.sprite];for(const b of sp)for(const x of['.json','.png','@2x.json','@2x.png'])urls.add(b+x)}
+   const stacks=new Set();for(const l of st.layers){const f=l.layout&&l.layout['text-font'];if(Array.isArray(f)&&f.every(x=>typeof x==='string'))stacks.add(f.join(','))}
+   if(st.glyphs)for(const fs of stacks)for(const r of['0-255','256-511','8192-8447'])urls.add(st.glyphs.replace('{fontstack}',fs).replace('{range}',r));
+  }catch(e){}
+ }
+ try{const tj=await (await fetch('https://tiles.openfreemap.org/planet')).json();vt=tj.tiles[0]}catch(e){}
+ return{urls:[...urls],vt};
+}
+function tileUrls(tiles,vt,sat){
+ const out=[];for(const k of tiles){const[z,x,y]=k.split('/').map(Number);
+  if(vt&&z<=14)out.push(vt.replace('{z}',z).replace('{x}',x).replace('{y}',y));
+  if(sat&&z<=16)out.push(SAT_T.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
+ return out;
+}
+function areaTiles(){
+ const b=map.getBounds(),z0=Math.floor(map.getZoom()),set=new Set();
+ for(let z=Math.max(3,z0-3);z<=Math.min(16,Math.max(z0+2,14));z++)
+  for(let x=lon2x(b.getWest(),z);x<=lon2x(b.getEast(),z);x++)for(let y=lat2y(b.getNorth(),z);y<=lat2y(b.getSouth(),z);y++)set.add(z+'/'+x+'/'+y);
+ return set;
+}
+function corridorTiles(r){
+ const set=new Set(),c=r.coords,pts=[c[0]];let acc=0;
+ for(let i=1;i<c.length;i++){acc+=hav(c[i-1],c[i]);if(acc>250){pts.push(c[i]);acc=0}}pts.push(c.at(-1));
+ for(let z=6;z<=14;z++){const rad=z>=10?1:0;for(const p of pts){const x=lon2x(p[0],z),y=lat2y(p[1],z);for(let dx=-rad;dx<=rad;dx++)for(let dy=-rad;dy<=rad;dy++)set.add(z+'/'+(x+dx)+'/'+(y+dy))}}
+ return set;
+}
+const fmtMB=b=>b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(b<1e7?1:0)+' MB';
+async function download(name,tiles,sat,quiet){
+ if(!('caches' in window))return toast('This browser cannot save maps for offline use');
+ if(!navigator.onLine)return toast('Connect to the internet to save maps');
+ if(S.dl)return toast('A download is already running');
+ const {urls:base,vt}=await baseAssets();const urls=[...base,...tileUrls(tiles,vt,sat)];
+ if(urls.length>9000){toast('That area is too big to save. Zoom in a little and try again.',5000);return}
+ try{await navigator.storage?.persist?.()}catch(e){}
+ const c=await caches.open(OFF),q=[...urls];let done=0,bytes=0,fail=0;S.dl={stop:false};
+ const prog=()=>{$('#offProg').innerHTML='<div class="meta">Saving “'+esc(name)+'”: '+done+' of '+urls.length+' pieces · '+fmtMB(bytes)+'</div><div class="pbar"><i style="width:'+(done/urls.length*100).toFixed(1)+'%"></i></div><button id="dlStop">Stop</button>';$('#dlStop').onclick=()=>S.dl.stop=true};
+ prog();
+ const work=async()=>{while(q.length&&!S.dl.stop){const u=q.shift();try{const res=await fetch(u);if(res.ok){bytes+=+(res.headers.get('content-length')||0)||(await res.clone().blob()).size;await c.put(u,res)}else fail++}catch(e){fail++}done++;if(done%10===0||!q.length)prog()}};
+ await Promise.all(Array.from({length:6},work));
+ const stopped=S.dl.stop;S.dl=null;$('#offProg').innerHTML='';
+ const packs=store.get('packs',[]);packs.unshift({name,n:done,bytes,t:Date.now(),sat});store.set('packs',packs.slice(0,30));
+ renderOffline();
+ toast((stopped?'Stopped. Saved what was downloaded':'Saved for offline')+' · '+fmtMB(bytes)+(fail>20?' ('+fail+' pieces failed)':''),4500);
+}
+function saveCorridor(r,name,quiet){download(name,corridorTiles(r),$('#offSat').checked,quiet)}
+$('#saveArea').onclick=()=>{const c=map.getCenter();download('Area near '+(S.to&&map.getBounds().contains(S.to.ll)?shortName(S.to.name):c.lat.toFixed(2)+', '+c.lng.toFixed(2)),areaTiles(),$('#offSat').checked)};
+$('#saveRoute').onclick=()=>{const r=S.routes[S.sel];if(!r)return toast('Plan a route first');saveCorridor(r,'Route: '+shortName(S.from.name)+' → '+shortName(S.to.name))};
+$('#offClear').onclick=async()=>{if(!confirm('Delete all offline maps from this device? Favourite routes stay saved.'))return;await caches.delete(OFF);store.set('packs',[]);renderOffline();toast('Offline maps deleted')};
+async function renderOffline(){
+ const packs=store.get('packs',[]);let used='';
+ try{const e=await navigator.storage.estimate();used=' · Using '+fmtMB(e.usage||0)+' on this device'}catch(e){}
+ $('#offState').innerHTML=(navigator.onLine?'<b style="color:var(--go)">● Online</b>':'<b style="color:var(--amb)">● Offline</b>')+esc(used);
+ $('#offList').innerHTML=packs.length?packs.map(p=>'<div class="poi"><div><b>'+esc(p.name)+'</b><span class="meta">'+new Date(p.t).toLocaleDateString()+' · '+fmtMB(p.bytes)+(p.sat?' · with satellite':'')+'</span></div></div>').join(''):'<div class="empty">Nothing saved yet. Save an area or your route before you lose signal.</div>';
+}
+function netState(){const on=navigator.onLine;$('#offBanner').style.display=on?'none':'block';renderOffline()}
+addEventListener('online',()=>{netState();toast('Back online')});addEventListener('offline',netState);
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p==='offline')renderOffline()}));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* start: offline -> show last route; online -> home with suggestions */
+{const last=store.get('last',null);
+ if(!navigator.onLine&&last)showStored(last.from,last.to,last.routes,last.sel,'Saved route from '+new Date(last.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}));
+ else renderHome();
+ netState();}
 window.roadwise={map,S};
 
 /* ---------- tabs, sheet, settings ---------- */
