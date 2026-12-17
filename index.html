@@ -202,14 +202,28 @@ body.carview #tools{top:56px}
 .chips2 i{color:var(--mute);font-style:normal}
 a.ridelink{display:grid;place-items:center;text-decoration:none;border-radius:10px}
 .stopf[draggable=true] .num{cursor:grab}
-.tripbar{display:flex;gap:6px}
+.dirhead{display:flex;align-items:center;gap:8px;margin:0 0 8px}.dirhead .dt{flex:1;text-align:center;line-height:1.2}.dirhead .dt b{display:block;font-size:17px}.rb{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;transition:transform .15s}.rb:active{transform:scale(.92)}.opill{margin-top:3px;min-height:26px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:700;background:rgba(29,134,240,.14);color:#1d86f0}.opill.on,.opill.set{background:#1d86f0;color:#fff}.smenu{display:grid;gap:6px;margin:0 0 10px;padding:8px;border-radius:14px;background:var(--soft)}.smenu button{min-height:42px;border-radius:10px;text-align:left;padding:0 12px;font-weight:600;background:var(--bg)}.tollrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px}.tollrow i{width:20px;height:20px;border-radius:50%;background:#2fb457;color:#fff;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center}
 .pill{min-height:34px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:700;background:var(--soft)}
 .pill.on{background:var(--ink);color:var(--bg)}
-#closeBtn{margin-left:auto}
+
 .addrow{display:flex;align-items:center;justify-content:space-between}
 .mic{background:none;width:40px;min-height:36px;padding:0;font-size:18px}
 .mic.on{background:#ffe0e5;border-radius:50%}
 #avoidBox[hidden]{display:none!important}
+.shield{display:inline-block;font:800 13px/1 Archivo,sans-serif;padding:4px 7px;border-radius:5px;border:2px solid #fff;vertical-align:middle;margin:0 3px 3px 0;white-space:nowrap}
+.shield.mw{background:#1550a8;color:#fff}
+.shield.pr{background:#ffd200;color:#101418;border-color:#101418}
+.shield.ot{background:#fff;color:#101418;border-color:#101418}
+.exitb{display:inline-block;background:#ffd200;color:#101418;font:800 13px/1 Archivo,sans-serif;padding:4px 7px;border-radius:5px;margin:0 6px 3px 0;vertical-align:middle}
+.exitb.sm{font-size:11px;padding:2px 5px;margin-left:3px}
+#nSign{margin-top:6px}
+#nSign:empty{display:none}
+#nSign .tow{display:block;font-size:16px;font-weight:600;color:#bfe8cf;margin-top:2px}
+.rshield{pointer-events:none;display:flex;align-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.rshield .shield{font-size:11px;padding:2px 5px;margin:0}
+.tiles{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.tile{min-height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.tile small{font-size:12px;font-weight:700;margin-top:4px}
 .favbtn{width:100%;margin:0 0 10px;border:1px solid var(--line);background:none;font-weight:700}
 .favbtn.on{background:#fff4c2;border-color:#f2c94c;color:#6b4e00}
 .sug{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
@@ -301,13 +315,14 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
    <button class="icon" id="setBtn" title="Settings and traffic key" aria-label="Settings">⚙</button>
   </header>
   <div class="trip">
+   <div class="dirhead"><button id="shareBtn" class="rb" title="Share this route or your arrival time" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><div class="dt"><b id="dirTitle">Directions</b><button id="optBtn" class="opill">Options</button></div><button id="closeBtn" class="rb" title="Close directions" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+   <div id="shareMenu" class="smenu" hidden><button data-s="route">Share route</button><button data-s="eta">Send my arrival time</button><button data-s="copy">Copy link</button><button data-s="open">Open in another maps app</button></div>
    <div class="modes" id="modes" role="group" aria-label="Travel mode"><button data-m="car" title="Drive" aria-label="Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h14v-4l-2-5H7l-2 5zM5 12h14"/><circle cx="8" cy="16.5" r="1.8"/><circle cx="16" cy="16.5" r="1.8"/></svg><span>Drive</span></button><button data-m="transit" title="Transit" aria-label="Transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-3M15 21l-1.5-3"/><circle cx="9.5" cy="14" r=".6"/><circle cx="14.5" cy="14" r=".6"/></svg><span>Transit</span></button><button data-m="walk" title="Walk" aria-label="Walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.5-6 2.5 2v4M10 10l2-2.5 3 2 2 2.5M12 7.5 11 14"/></svg><span>Walk</span></button><button data-m="bike" title="Bike" aria-label="Bike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9l3 7h-1M14 6h2l-1 3"/></svg><span>Bike</span></button><button data-m="ride" title="Ride" aria-label="Ride"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2"/><path d="M5 21v-6l-1-3 3-3h2l2 3h3M7 15h3"/><path d="M13 17h8v-2.5l-1.5-3h-5L13 14.5zM15 19.5v.5M19 19.5v.5"/></svg><span>Ride</span></button></div>
    <div class="field"><span class="dot" style="background:var(--go)"></span><input id="from" placeholder="Start: search or 'My location'" autocomplete="off"><button class="icon" id="locBtn" title="Use my location" aria-label="Use my location">◎</button></div>
    <div id="stops"></div>
    <div class="field"><span class="dot" style="background:var(--red)"></span><input id="to" placeholder="Where to?" autocomplete="off"><button class="icon" id="swapBtn" title="Swap start and destination" aria-label="Swap">⇅</button></div>
    <div class="addrow"><button class="addstop" id="addStop">+ Add stop</button><button class="sb mic" id="micBtn" title="Say a place" aria-label="Say a place">🎤</button></div>
-   <div class="tripbar"><button id="optBtn" class="pill">Options</button><button id="shareBtn" class="pill" title="Share this route">Share</button><button id="closeBtn" class="pill" title="Clear the route">Close</button></div>
-   <div class="opts" id="avoidBox" hidden>
+      <div class="opts" id="avoidBox" hidden>
     <label><input type="checkbox" id="avTolls"> Avoid tolls</label>
     <label><input type="checkbox" id="avHw"> Avoid motorways</label>
     <label><input type="checkbox" id="avFerry"> Avoid ferries</label>
@@ -369,7 +384,7 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
   <div id="toast"></div>
   <div id="nav" hidden>
    <div id="navTop">
-    <div class="nturn"><div id="nIcon"></div><div class="ntxt"><div id="nDist"></div><div id="nStreet"></div></div></div>
+    <div class="nturn"><div id="nIcon"></div><div class="ntxt"><div id="nDist"></div><div id="nStreet"></div><div id="nSign"></div></div></div>
     <div id="nLanes"></div>
     <div id="nThen"></div>
    </div>
@@ -389,7 +404,7 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
    <div id="ccEta"></div>
    <div id="ccRoute" class="meta"></div>
    <div class="row"><button id="ccNext" title="Show the next route option">Other routes</button></div>
-   <button id="ccGo" class="go">GO</button>
+   <div class="tiles"><button id="ccVoice" class="tile"></button><button id="ccGo" class="go">GO</button></div>
   </div>
   <div id="alertPill" hidden></div>
   <div id="arrive" hidden><b>You have arrived</b><span id="arriveTxt"></span><div class="row"><button id="arriveOk" class="pri">Done</button></div></div>
@@ -590,12 +605,20 @@ function setMode(m){if(!['car','transit','walk','bike','ride'].includes(m))m='ca
 $$('#modes button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);if(ready())route()});
 setMode(S.mode);
 $('#optBtn').onclick=()=>{const b=$('#avoidBox');b.hidden=!b.hidden;$('#optBtn').classList.toggle('on',!b.hidden)};
+function optLabel(){const n=['avTolls','avHw','avFerry'].filter(id=>$('#'+id).checked).length;$('#optBtn').textContent=n?'Options · '+n+' on':'Options';$('#optBtn').classList.toggle('set',!!n)}
+['avTolls','avHw','avFerry'].forEach(id=>$('#'+id).addEventListener('change',optLabel));
+{const T={car:'Driving directions',transit:'Transit directions',walk:'Walking directions',bike:'Cycling directions',ride:'Ride directions'};new MutationObserver(()=>{const b=$('#modes button.on');if(b)$('#dirTitle').textContent=T[b.dataset.m]||'Directions'}).observe($('#modes'),{subtree:true,attributes:true,attributeFilter:['class']});const b=$('#modes button.on');if(b)$('#dirTitle').textContent=T[b.dataset.m]}
 $('#closeBtn').onclick=()=>$('#logo').click();
 function shareUrl(){const f=p=>p.ll[1].toFixed(5)+','+p.ll[0].toFixed(5)+','+encodeURIComponent(shortName(p.name));
  let u=location.origin+location.pathname+'?from='+f(S.from)+'&to='+f(S.to)+'&mode='+S.mode;S.stops.forEach(x=>{if(x)u+='&stop='+f(x)});return u}
-$('#shareBtn').onclick=async()=>{if(!ready())return toast('Plan a route first, then share it');const url=shareUrl(),title='Route to '+shortName(S.to.name);
- if(navigator.share){try{await navigator.share({title,text:title+' on Roadwise',url});return}catch(e){if(e.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(url);toast('Route link copied. Paste it in any chat.')}catch(e){toast('Copy this link: '+url,9000)}};
+async function shareOut(title,text,url){if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+(url?' '+url:''));toast('Copied. Paste it in any chat.')}catch(e){toast(text+' '+(url||''),9000)}}
+$('#shareBtn').onclick=()=>{if(!ready())return toast('Plan a route first, then share it');const m=$('#shareMenu');m.hidden=!m.hidden};
+$('#shareMenu').onclick=async e=>{const k=e.target.dataset&&e.target.dataset.s;if(!k)return;$('#shareMenu').hidden=true;const url=shareUrl(),to=shortName(S.to.name),r=S.routes&&S.routes[S.sel];
+ if(k==='route')return shareOut('Route to '+to,'Route to '+to+(r?' · '+fmtDur(r.dur)+(r.dist?' · '+fmtKm(r.dist):''):'')+' on Roadwise',url);
+ if(k==='eta'){if(!r)return toast('Find routes first');const ne=$('#nEta').textContent,t=N&&/\d/.test(ne)?ne:fmtTime(new Date(Date.now()+r.dur*1000));return shareOut('My arrival time',"I'm on my way to "+to+' and should arrive around '+t+'.',url)}
+ if(k==='copy'){try{await navigator.clipboard.writeText(url);toast('Route link copied')}catch(_){toast(url,9000)}return}
+ if(k==='open'){const b=S.to.ll;window.open('geo:'+b[1]+','+b[0]+'?q='+b[1]+','+b[0]+'('+encodeURIComponent(to)+')','_blank')}};
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)$('#micBtn').style.display='none';
  else $('#micBtn').onclick=()=>{const rec=new SR();rec.lang=navigator.language||'en-GB';rec.interimResults=false;
@@ -626,7 +649,7 @@ const avoid=()=>({tolls:$('#avTolls').checked,hw:$('#avHw').checked,ferry:$('#av
 async function routeTomTom(departAt,summaryOnly,extra='',alts=true){
  const av=avoid();if(S.stops.length)alts=false;
  let u='https://api.tomtom.com/routing/1/calculateRoute/'+pts().map(p=>p[1]+','+p[0]).join(':')+'/json?key='+encodeURIComponent(cfg.key)+'&traffic=true&travelMode=car&computeTravelTimeFor=all';
- u+=summaryOnly?'&routeRepresentation=summaryOnly&maxAlternatives=0':'&maxAlternatives='+(alts?2:0)+'&routeRepresentation=polyline&sectionType=traffic&sectionType=tollRoad&instructionsType=text&language=en-GB';
+ u+=summaryOnly?'&routeRepresentation=summaryOnly&maxAlternatives=0':'&maxAlternatives='+(alts?2:0)+'&routeRepresentation=polyline&sectionType=traffic&sectionType=tollRoad&sectionType=speedLimit&instructionsType=text&language=en-GB';
  u+='&departAt='+(departAt?encodeURIComponent(departAt.toISOString().slice(0,19)):'now');
  if(av.tolls)u+='&avoid=tollRoads';if(av.hw&&!/motorways/.test(extra))u+='&avoid=motorways';if(av.ferry)u+='&avoid=ferries';
  u+=extra;
@@ -636,6 +659,7 @@ async function routeTomTom(departAt,summaryOnly,extra='',alts=true){
   return{src:'tt',coords,dist:s.lengthInMeters,dur:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,free:s.noTrafficTravelTimeInSeconds||s.travelTimeInSeconds-(s.trafficDelayInSeconds||0),
    jams:(r.sections||[]).filter(x=>x.sectionType==='TRAFFIC').map(x=>({c:coords.slice(x.startPointIndex,x.endPointIndex+1),mag:x.magnitudeOfDelay||1,delay:x.delayInSeconds||0,cat:x.simpleCategory})),
    toll:(r.sections||[]).some(x=>x.sectionType==='TOLL_ROAD'),
+   ttLimits:(()=>{const sl=(r.sections||[]).filter(x=>x.sectionType==='SPEED_LIMIT'&&x.maxSpeedLimitInKmh);if(!sl.length||summaryOnly)return null;const a=new Array(coords.length).fill(0);for(const x of sl)for(let i=x.startPointIndex;i<=x.endPointIndex&&i<a.length;i++)a[i]=Math.round(x.maxSpeedLimitInKmh);return a})(),
    steps:(r.guidance?.instructions||[]).map(i=>({t:i.message,d:i.routeOffsetInMeters,idx:i.pointIndex,kind:ttKind(i.maneuver),street:i.street||i.roadNumbers?.[0]||'',v:i.message}))}});
 }
 function osrmStep(s){const m=s.maneuver,road=s.name||s.ref||'';const mod=m.modifier?m.modifier.replace('uturn','U-turn'):'';
@@ -662,7 +686,8 @@ function poly6(str){let i=0,lat=0,lng=0;const out=[];while(i<str.length){for(let
 function vTrip(t,label){let coords=[],off=0;const steps=[];
  t.legs.forEach((leg,li)=>{const c=poly6(leg.shape),base=coords.length?coords.length-1:0;coords=coords.length?coords.concat(c.slice(1)):c;
   leg.maneuvers.forEach(m=>{const last=li===t.legs.length-1,isDest=[4,5,6].includes(m.type);
-   steps.push({t:isDest&&!last?'You have reached stop '+(li+1):m.instruction,d:off,idx:base+m.begin_shape_index,kind:isDest&&!last?'waypoint':(VK[m.type]||'straight'),street:(m.street_names||m.begin_street_names||[]).join(' / '),v:m.verbal_pre_transition_instruction||m.instruction,va:m.verbal_transition_alert_instruction||m.instruction,exit:m.roundabout_exit_count});off+=m.length*1000})});
+   const sg=m.sign||{},tx=a=>(a||[]).map(x=>x.text).filter(Boolean);
+   steps.push({exitNo:tx(sg.exit_number_elements)[0]||'',branch:tx(sg.exit_branch_elements),toward:tx(sg.exit_toward_elements).concat(tx(sg.exit_name_elements)).slice(0,3),t:isDest&&!last?'You have reached stop '+(li+1):m.instruction,d:off,idx:base+m.begin_shape_index,kind:isDest&&!last?'waypoint':(VK[m.type]||'straight'),street:(m.street_names||m.begin_street_names||[]).join(' / '),v:m.verbal_pre_transition_instruction||m.instruction,va:m.verbal_transition_alert_instruction||m.instruction,exit:m.roundabout_exit_count});off+=m.length*1000})});
  return{src:'valhalla',labels:[label],coords,dist:t.summary.length*1000,dur:t.summary.time,delay:null,free:t.summary.time,jams:[],steps,toll:!!t.summary.has_toll,mode:S.mode}}
 async function routeValhalla(){
  const av=avoid(),car=S.mode==='car'||S.mode==='ride',cost={car:'auto',ride:'auto',walk:'pedestrian',bike:'bicycle'}[S.mode];
@@ -682,7 +707,7 @@ async function routeTransit(){
  if(S.stops.length)toast('Transit plans go straight to the destination; stops are skipped.',4000);
  const a=S.from.ll,b=S.to.ll;
  const d=await getJSON('https://api.transitous.org/api/v5/plan?fromPlace='+a[1]+','+a[0]+'&toPlace='+b[1]+','+b[0]+'&numItineraries=5',{signal:AbortSignal.timeout(20000)});
- const its=(d.itineraries||[]).slice(0,6);if(!its.length)throw new Error('no public transport found for this trip (coverage depends on the region)');
+ const its=(d.itineraries||[]).sort((x,y)=>new Date(x.endTime)-new Date(y.endTime)).slice(0,6);if(!its.length)throw new Error('no public transport found for this trip (coverage depends on the region)');
  return its.map(it=>{let coords=[],dist=0,off=0;const jams=[],steps=[],chips=[];
   for(const l of it.legs){const c=l.legGeometry?poly6(l.legGeometry.points):[[l.from.lon,l.from.lat],[l.to.lon,l.to.lat]];const ld=c.reduce((s,x,i)=>i?s+hav(c[i-1],x):0,0);
    coords=coords.concat(coords.length?c.slice(1):c);
@@ -708,7 +733,7 @@ function badges(rs){
  const minDur=Math.min(...rs.map(r=>r.dur)),minDist=Math.min(...rs.map(r=>r.dist));
  rs.forEach(r=>r.fuel=fuelOf(r));const minFuel=Math.min(...rs.map(r=>r.fuel));
  let alt=0;
- for(const r of rs){const b=[];if(r.dur===minDur)b.push('Fastest');if(rs.length>1&&r.dist===minDist)b.push('Shortest');if(rs.length>1&&r.fuel===minFuel)b.push('Eco');
+ for(const r of rs){const b=[];if(r.dur===minDur)b.push('Fastest');if(rs.length>1&&r.dist===minDist)b.push('Shortest');if(rs.length>1&&r.fuel===minFuel&&r.fuel>0)b.push('Eco');
   for(const l of r.labels||[])if(/No /.test(l)&&!b.includes(l))b.push(l);
   r.badges=b;r.title=b[0]||(r.labels||[]).find(l=>l!=='Alternative')||('Alternative '+(++alt));if(r.title==='Shortest'&&!b.includes('Shortest'))r.title='Short way';if(r.title==='Eco'&&!b.includes('Eco'))r.title='Eco way'}
 }
@@ -736,6 +761,7 @@ async function route(){
 let tbMarks=[];
 function drawRoutes(){
  tbMarks.forEach(m=>m.remove());tbMarks=[];
+ const sr=S.routes[S.sel];if(sr&&sr.mode!=='transit'){const seen=new Set();let n=0,lastIdx=-1e9;for(const st of sr.steps||[]){if(n>=8||st.idx==null)continue;const refs=splitRefs(st.street).refs.concat(st.branch||[]);const ref=refs[0];if(!ref||seen.has(ref)||st.idx-lastIdx<20)continue;seen.add(ref);lastIdx=st.idx;const c=sr.coords[Math.min(sr.coords.length-1,st.idx+8)];if(!c)continue;const el=document.createElement('div');el.className='rshield';el.innerHTML=shield(ref)+(st.exitNo?'<span class="exitb sm">Exit '+esc(st.exitNo)+'</span>':'');tbMarks.push(new maplibregl.Marker({element:el,anchor:'left',offset:[8,0]}).setLngLat(c).addTo(map));n++}}
  if(S.routes.length>1)S.routes.forEach((r,i)=>{const c=r.coords,k=Math.floor(c.length*(.35+.1*(i%4)));if(!c[k])return;const el=document.createElement('button');el.className='tb'+(i===S.sel?' on':'');el.innerHTML='<b>'+fmtDur(r.dur)+'</b>'+(r.title?'<span>'+esc(r.title)+'</span>':'')+(r.toll?'<span class="toll" title="Tolls on this route">TOLL</span>':'');el.onclick=e=>{e.stopPropagation();selectRoute(i)};tbMarks.push(new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(c[k]).addTo(map))});
  if(!map.getSource('routes'))return;
  map.getSource('routes').setData(fc(S.routes.map((r,i)=>({type:'Feature',properties:{i,sel:i===S.sel?1:0},geometry:{type:'LineString',coordinates:r.coords}}))));
@@ -757,6 +783,8 @@ function carView(){
  $('#ccNext').style.display=S.routes.length>1?'':'none';map.resize();
 }
 $('#ccGo').onclick=()=>startNav();
+const ccVoice=()=>{$('#ccVoice').innerHTML=(S.mute?'🔇':'🔊')+'<small>Voice '+(S.mute?'off':'on')+'</small>'};
+$('#ccVoice').onclick=()=>{S.mute=!S.mute;store.set('mute',S.mute);ccVoice()};ccVoice();
 $('#ccNext').onclick=()=>selectRoute((S.sel+1)%S.routes.length);
 $('#ccClose').onclick=()=>{S.carOff=true;carView()};
 addEventListener('resize',()=>{if(!N)carView()});
@@ -774,7 +802,7 @@ function renderRoutes(){setTimeout(carView,0);
   return'<div class="card on" data-i="'+i+'" tabindex="0"><div class="ct">'+esc(r.title)+'</div><h3>'+fmtDur(r.dur)+'<span>'+(r.mode==='transit'?'':fmtKm(r.dist)+' · ')+'arrive '+(r.arr?hhmm(r.arr):fmtTime(eta))+'</span></h3>'+tags.join('')+
    '<div class="bar" title="Driving time vs traffic delay"><i style="width:'+fw+'%;background:#1d86f0"></i><i style="width:'+dw+'%;background:var(--red)"></i></div>'+
    (r.chips?'<div class="chips2">'+r.chips.map(c=>c.w?'<span class="cw">'+esc(c.t)+'</span>':'<span class="cl" style="background:'+esc(c.col)+';color:'+esc(c.tc)+'">'+esc(c.t)+'</span>').join('<i>›</i>')+'</div>':'')+
-   '<div class="meta">'+(r.mode==='transit'?'Leave '+hhmm(r.dep)+' · arrive '+hhmm(r.arr)+' · '+(r.transfers?r.transfers+' change'+(r.transfers>1?'s':''):'no changes'):S.mode==='ride'&&!r.mode?'Taxi or ride-hailing · the driver takes this route':r.mode&&r.mode!=='car'?(r.mode==='walk'?'Walking':'Cycling')+' · no fuel, no CO₂':'Fuel ≈ '+L.toFixed(1)+' L · '+money(L*cfg.price)+' · CO₂ ≈ '+co2.toFixed(1)+' kg')+(r.toll?' · <b>tolls required</b>':'')+'</div><button class="stepsbtn" data-steps="1">Steps »</button></div>'}).join('');
+   '<div class="meta">'+(r.mode==='transit'?'Leave '+hhmm(r.dep)+' · arrive '+hhmm(r.arr)+' · '+(r.transfers?r.transfers+' change'+(r.transfers>1?'s':''):'no changes'):S.mode==='ride'&&!r.mode?'Taxi or ride-hailing · the driver takes this route':r.mode&&r.mode!=='car'?(r.mode==='walk'?'Walking':'Cycling')+' · no fuel, no CO₂':'Fuel ≈ '+L.toFixed(1)+' L · '+money(L*cfg.price)+' · CO₂ ≈ '+co2.toFixed(1)+' kg')+'</div>'+(r.toll?'<div class="tollrow"><i>$</i>Tolls required</div>':'')+'<button class="stepsbtn" data-steps="1">Steps »</button></div>'}).join('');
  const r=rs[S.sel];
  const fv=favFor(S.from,S.to);
  h=(S.stored?'<div class="saved">'+esc(S.stored)+'. Traffic and times are from when it was saved.</div>':'')+h;
@@ -1152,7 +1180,7 @@ function startNav(){
  carMk.setLngLat(c[0]).setRotation(0).addTo(map);
  update(c[0],null,brg(c[0],c[Math.min(5,c.length-1)]));
  const first=steps[0];say('Starting route to '+shortName(S.to.name)+'. '+(first?first.v||first.t:''));
- if(navigator.onLine){loadLimits(r).then(l=>{if(N&&N.r===r)N.limits=l}).catch(()=>{});loadLanes(r).catch(()=>{})}
+ if(r.ttLimits)N.limits=r.ttLimits;else if(navigator.onLine)loadLimits(r).then(l=>{if(N&&N.r===r&&l)N.limits=l}).catch(()=>{});if(navigator.onLine)loadLanes(r).catch(()=>{});
  if(navigator.geolocation){try{N.watch=navigator.geolocation.watchPosition(p=>{if(!N||N.sim)return;const ll=[p.coords.longitude,p.coords.latitude];N.gps=true;update(ll,p.coords.speed,p.coords.heading)},e=>{if(N&&!N.sim&&!N.gps)toast('No GPS signal yet. Tap Simulate to preview the drive.',5000)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}}
  setTimeout(()=>{if(N&&!N.gps&&!N.sim)toast('Waiting for GPS… Tap Simulate to preview the drive.',5000)},6000);
 }
@@ -1181,7 +1209,8 @@ function render(){
  const st=N.steps,a=N.along;let k=st.findIndex((s,i)=>i>0&&s.d>a+3);if(k<0)k=st.length-1;
  const nx=st[k],th=st[k+1],dist=Math.max(0,nx.d-a);
  $('#nIcon').innerHTML=arrowSvg(nx.kind);$('#nDist').textContent=nx.kind==='arrive'&&dist<30?'Arriving':fmtNavDist(dist);
- $('#nStreet').textContent=nx.kind==='arrive'?shortName(S.to.name):(nx.street||nx.t);
+ {const sp=splitRefs(nx.kind==='arrive'?shortName(S.to.name):(nx.street||nx.t));$('#nStreet').innerHTML=(sp.names.length?esc(sp.names.join(' / ')):'')+' '+sp.refs.map(shield).join(' ');
+  $('#nSign').innerHTML=(nx.exitNo?'<span class="exitb">Exit '+esc(nx.exitNo)+'</span>':'')+(nx.branch||[]).map(shield).join('')+((nx.toward||[]).length?'<span class="tow">'+esc(nx.toward.join(' · '))+'</span>':'')}
  $('#nLanes').innerHTML=(nx.lanes&&dist<1500)?nx.lanes.map(l=>arrowSvg(l.k).replace('<svg','<svg class="'+(l.ok?'ok':'')+'"')).join(''):'';
  $('#nThen').innerHTML=th&&th.kind!=='depart'?'Then '+arrowSvg(th.kind,'#bfe8cf')+' '+esc(th.kind==='arrive'?'arrive':(th.street||th.t)):'';
  $('#nSteps').innerHTML=st.slice(k+1,k+6).map(s=>'<li>'+arrowSvg(s.kind,'#d6f0e0')+'<span>'+esc(s.street||s.t)+'</span><b>'+fmtNavDist(s.d-a)+'</b></li>').join('');
@@ -1251,7 +1280,9 @@ function bindPark(){
 }
 $('#parkPhotoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const x=store.get('park',null);if(!x)return;x.photo=cv.toDataURL('image/jpeg',.7);store.set('park',x);renderHome();URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
 drawPark();
-window.roadwise={map,S};
+function splitRefs(str){const parts=String(str||'').split(/\s*\/\s*/),refs=[],names=[];for(const x of parts){if(/^(?:[A-Z]{1,3}[ -]?\d{1,4}[A-Z]?|[A-Z]{1,2}\d{1,4}\s?[NSEW])$/.test(x.trim()))refs.push(x.trim());else if(x.trim())names.push(x.trim())}return{refs,names}}
+function shield(ref){const r=String(ref).trim(),k=/^(A|I|M|E|AP|BAB)\b|^(A|I|M|E)[ -]?\d/.test(r)?'mw':/^(B|N|US|SR|SH|D|R|SS|RN|L)[ -]?\d/.test(r)?'pr':'ot';return'<span class="shield '+k+'">'+esc(r)+'</span>'}
+window.roadwise={map,S,get N(){return N}};
 
 /* ---------- tabs, sheet, settings ---------- */
 function showPane(p){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+p))}
