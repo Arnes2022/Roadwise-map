@@ -217,12 +217,42 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
 .keybox button{min-height:32px;font-size:13px;margin-top:6px;background:#fff}
 #grab{display:none}
 @media(max-width:760px){
- #app{grid-template-columns:1fr;grid-template-rows:1fr}
+ #app{grid-template-columns:1fr;grid-template-rows:1fr;height:100dvh}
  #map{grid-row:1;grid-column:1}
- #side{grid-row:1;grid-column:1;align-self:end;max-height:58vh;border-radius:16px 16px 0 0;border:0;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
- #side.min{max-height:150px}
- #grab{display:block;width:44px;height:5px;border-radius:3px;background:#cfd4da;margin:8px auto 0;cursor:pointer}
- header{padding-top:6px}
+ #side{grid-row:1;grid-column:1;align-self:end;max-height:52dvh;border-radius:18px 18px 0 0;border:0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .25s ease}
+ #side.min{max-height:132px}
+ #side.tall{max-height:88dvh}
+ /* bigger, easier handle: tap to open/close, or swipe up/down */
+ #grab{display:block;width:100%;height:26px;margin:0;cursor:pointer;position:relative;touch-action:none;flex:none}
+ #grab::after{content:"";position:absolute;left:50%;top:9px;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:#c4cad1}
+ header{padding:0 16px 8px;touch-action:none}
+ #side.min .opts,#side.min #goBtn,#side.min nav,#side.min #panes{display:none}
+ /* typing a place: the panel takes the whole screen so the list and keyboard both fit */
+ body.searching #side{max-height:100dvh;height:100dvh;border-radius:0;overflow-y:auto}
+ body.searching #grab,body.searching nav,body.searching #panes,body.searching .opts,body.searching #tools{display:none}
+ body.searching header{padding-top:max(14px,env(safe-area-inset-top))}
+ body.searching .field{flex-wrap:wrap}
+ body.searching .field input{flex:1 1 0;width:auto}
+ body.searching .sugg{position:static;flex:0 0 calc(100% - 18px);margin:4px 0 0 18px;max-height:calc(100dvh - 300px);overflow-y:auto;box-shadow:none}
+ body.searching .maplibregl-ctrl-bottom-right,body.searching .maplibregl-ctrl-bottom-left{display:none}
+ header,.trip,nav,#grab{flex:none}
+ /* pinch to zoom on phones; keep only "find me" and the compass */
+ .maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out{display:none!important}
+ .maplibregl-ctrl-top-left{top:max(0px,env(safe-area-inset-top))}
+ body.searching .maplibregl-ctrl-top-left,body.navigating .maplibregl-ctrl-top-left{display:none}
+ #offBanner{left:64px}
+ .sugg div{padding:14px 14px;font-size:16px}
+ /* map buttons sit above the panel instead of underneath it */
+ .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--sheet,52dvh);transition:bottom .25s ease}
+ #legend{bottom:calc(var(--sheet,52dvh) + 10px)}
+ #flyBar{bottom:calc(var(--sheet,52dvh) + 12px)}
+ /* compact tool buttons: icons only */
+ #tools{top:max(10px,env(safe-area-inset-top));right:10px;gap:6px}
+ #tools .lbl{display:none}
+ .fab button{width:44px;padding:0;justify-content:center}
+ .fab button svg{width:20px;height:20px}
+ .seg button{min-height:36px;padding:0 9px;font-size:13px}
+ #offBanner{max-width:calc(100% - 90px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -293,10 +323,10 @@ dialog p{font-size:13px;color:var(--mute);margin:4px 0}
  <div id="map">
   <div class="fab" id="tools">
    <div class="seg" id="styleSeg" role="group" aria-label="Map style"><button data-s="map" class="on">Map</button><button data-s="sat">Satellite</button><button data-s="night">Night</button></div>
-   <button id="d3Btn" title="Tilt the map and show 3D buildings and terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>3D</button>
-   <button id="trafBtn" title="Live traffic flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Traffic</button>
-   <button id="incBtn" title="Live incidents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></svg>Incidents</button>
-   <button id="repBtn" title="Report something on the road"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Report</button>
+   <button id="d3Btn" aria-label="3D view" title="Tilt the map and show 3D buildings and terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><span class="lbl">3D</span></button>
+   <button id="trafBtn" aria-label="Traffic" title="Live traffic flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg><span class="lbl">Traffic</span></button>
+   <button id="incBtn" aria-label="Incidents" title="Live incidents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></svg><span class="lbl">Incidents</span></button>
+   <button id="repBtn" aria-label="Report" title="Report something on the road"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h11l-2 4 2 4H5"/></svg><span class="lbl">Report</span></button>
   </div>
   <div id="flyBar"><span id="flyTxt">Previewing your drive</span><div class="pb"><i id="flyPb"></i></div><button id="flyStop">Stop</button></div>
   <div id="legend">Traffic <i style="background:#2bb24c"></i>free <i style="background:#f59e0b"></i>slow <i style="background:#e4002b"></i>jam <i style="background:#7a0010"></i>closed</div>
@@ -372,9 +402,12 @@ const STYLES={map:'https://tiles.openfreemap.org/styles/liberty',night:'https://
 S.base=store.get('base','map');if(!STYLES[S.base])S.base='map';S.d3=false;
 document.body.classList.toggle('night',S.base==='night');
 const map=new maplibregl.Map({container:'map',style:STYLES[S.base],maxPitch:80,center:[10,35],zoom:2.2,attributionControl:{compact:true,customAttribution:'Routing © OSRM / TomTom · Search © Photon · Weather © Open-Meteo'}});
-map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+const ctrlPos=matchMedia('(max-width:760px)').matches?'top-left':'bottom-right';
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),ctrlPos);
 const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true});
-map.addControl(geo,'bottom-right');
+map.addControl(geo,ctrlPos);
+const closeAttrib=()=>document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+closeAttrib();map.once('load',closeAttrib);
 const pinEl=c=>{const e=document.createElement('div');e.className='pin';e.style.background=c;return e};
 const mFrom=new maplibregl.Marker({element:pinEl('#00a86b'),draggable:true}), mTo=new maplibregl.Marker({element:pinEl('#e4002b'),draggable:true});
 mFrom.on('dragend',()=>{const p=mFrom.getLngLat();setPlace('from',{name:'Dropped pin',ll:[p.lng,p.lat]},true)});
@@ -443,7 +476,7 @@ function startFly(){
  const tot=cum.at(-1),dur=Math.min(90000,Math.max(20000,tot/1000*1800));
  const at=d=>{d=Math.max(0,Math.min(tot,d));let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=d)lo=m;else hi=m}const f=(d-cum[lo])/((cum[hi]-cum[lo])||1);return[c[lo][0]+(c[hi][0]-c[lo][0])*f,c[lo][1]+(c[hi][1]-c[lo][1])*f]};
  if(!S.d3){S.d3=true;$('#d3Btn').classList.add('on');apply3D()}
- if(matchMedia('(max-width:760px)').matches)$('#side').classList.add('min');
+ if(matchMedia('(max-width:760px)').matches)sheet('min');
  $('#flyBar').style.display='flex';
  const t0=performance.now();let b=brg(at(0),at(400));
  map.jumpTo({center:at(0),zoom:14.8,pitch:62,bearing:b});
@@ -478,7 +511,7 @@ function bindSearch(which){
  inp.addEventListener('focus',()=>{if(inp.value.trim())return;const rec=store.get('recent',[]);items=[];
   if(S.here)items.push({name:'My location',sub:'',ll:S.here});items.push(...rec);idx=-1;if(!items.length)return;
   box.innerHTML=(S.here?'<div data-i="0">◎ My location</div>':'')+(rec.length?'<div class="rec">Recent</div>':'')+rec.map((x,i)=>'<div data-i="'+(i+(S.here?1:0))+'">'+esc(x.name)+'<small>'+esc(x.sub||'')+'</small></div>').join('');box.hidden=false});
- function pick(i){const x=items[i];if(!x)return;box.hidden=true;
+ function pick(i){const x=items[i];if(!x)return;box.hidden=true;inp.blur();
   if(x.name!=='My location'){const rec=store.get('recent',[]).filter(y=>y.name!==x.name);rec.unshift({name:x.name,sub:x.sub,ll:x.ll});store.set('recent',rec.slice(0,6))}
   setPlace(which,{name:x.name+(x.sub?', '+x.sub:''),ll:x.ll},true)}
 }
@@ -610,7 +643,7 @@ async function route(){
   S.routes=rs;S.sel=0;S.leave=null;
   const all=rs.flatMap(r=>r.coords),bb=all.reduce((b,c)=>[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])],[180,90,-180,-90]);
   const narrow=matchMedia('(max-width:760px)').matches;
-  map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:narrow?{top:60,bottom:innerHeight*.6,left:40,right:60}:{top:60,bottom:60,left:60,right:80},duration:800});
+  map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:narrow?{top:70,bottom:$('#side').offsetHeight+30,left:40,right:70}:{top:60,bottom:60,left:60,right:80},duration:800});
   S.stored=null;drawRoutes();renderRoutes();renderLeave();S.pois=[];renderPois();loadWeather();showPane('routes');
   saveLast();logTrip();
  }catch(e){toast('Could not find a route: '+e.message,5000)}
@@ -776,8 +809,8 @@ function incPopup(e){const p=e.features[0].properties;new maplibregl.Popup().set
 const RT=[{k:'crash',n:'Crash',c:'#e4002b',s:'!'},{k:'police',n:'Police',c:'#1d4ed8',s:'P'},{k:'hazard',n:'Hazard',c:'#f59e0b',s:'▲'},{k:'work',n:'Roadworks',c:'#ea580c',s:'W'},{k:'closed',n:'Road closed',c:'#7a0010',s:'×'},{k:'jam',n:'Traffic jam',c:'#be123c',s:'J'},{k:'flood',n:'Flooding',c:'#0369a1',s:'~'},{k:'camera',n:'Speed camera',c:'#4b5563',s:'C'},{k:'pothole',n:'Pothole',c:'#78350f',s:'o'}];
 $('#rTypes').innerHTML=RT.map(t=>'<button data-k="'+t.k+'"><span class="rpin" style="background:'+t.c+';width:26px;height:26px;cursor:inherit">'+t.s+'</span>'+t.n+'</button>').join('');
 $$('#rTypes button').forEach(b=>b.onclick=()=>startPlacing(b.dataset.k));
-$('#repBtn').onclick=()=>{showPane('reports');if(matchMedia('(max-width:760px)').matches)$('#side').classList.remove('min')};
-function startPlacing(k){S.placing=k;map.getCanvas().style.cursor='crosshair';toast('Tap the map where the '+RT.find(t=>t.k===k).n.toLowerCase()+' is',5000);if(matchMedia('(max-width:760px)').matches)$('#side').classList.add('min')}
+$('#repBtn').onclick=()=>{showPane('reports');if(matchMedia('(max-width:760px)').matches)sheet('mid')};
+function startPlacing(k){S.placing=k;map.getCanvas().style.cursor='crosshair';toast('Tap the map where the '+RT.find(t=>t.k===k).n.toLowerCase()+' is',5000);if(matchMedia('(max-width:760px)').matches)sheet('min')}
 map.on('click',e=>{if(!S.placing)return;S.reports.push({id:Date.now(),k:S.placing,ll:[e.lngLat.lng,e.lngLat.lat],t:Date.now(),up:0});S.placing=null;map.getCanvas().style.cursor='';saveReports();toast('Thanks, report added')});
 const alive=r=>Date.now()-r.t<(3+r.up)*3600e3;
 function saveReports(){S.reports=S.reports.filter(alive);store.set('reports',S.reports);renderReports()}
@@ -1115,7 +1148,21 @@ window.roadwise={map,S};
 /* ---------- tabs, sheet, settings ---------- */
 function showPane(p){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+p))}
 $$('nav button').forEach(b=>b.onclick=()=>showPane(b.dataset.p));
-$('#grab').onclick=()=>$('#side').classList.toggle('min');
+const side=$('#side'),phone=()=>matchMedia('(max-width:760px)').matches;
+function sheet(st){side.classList.toggle('min',st==='min');side.classList.toggle('tall',st==='tall')}
+$('#grab').onclick=()=>sheet(side.classList.contains('min')?'mid':'min');
+/* swipe the handle or the title bar up/down */
+{let y0=null;const down=e=>{y0=e.touches[0].clientY},up=e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(Math.abs(dy)<30)return;
+  const st=side.classList.contains('tall')?'tall':side.classList.contains('min')?'min':'mid';
+  sheet(dy<0?(st==='min'?'mid':'tall'):(st==='tall'?'mid':'min'))};
+ for(const el of[$('#grab'),$('header')]){el.addEventListener('touchstart',down,{passive:true});el.addEventListener('touchend',up)}}
+/* full-screen search while typing a place on a phone */
+const isPlaceBox=el=>!!el&&/^(from|to|stop\d+)$/.test(el.id||'');
+side.addEventListener('focusin',e=>{if(phone()&&isPlaceBox(e.target)){document.body.classList.add('searching');sheet('mid');setTimeout(()=>e.target.scrollIntoView({block:'nearest'}),300)}});
+side.addEventListener('focusout',()=>setTimeout(()=>{if(!isPlaceBox(document.activeElement))document.body.classList.remove('searching')},180));
+/* keep the map buttons just above the panel */
+const setSheetVar=()=>document.documentElement.style.setProperty('--sheet',(phone()&&!document.body.classList.contains('searching')?side.offsetHeight:0)+'px');
+new ResizeObserver(setSheetVar).observe(side);addEventListener('resize',setSheetVar);setSheetVar();
 const dlg=$('#setDlg');
 function openSettings(){$('#keyIn').value=cfg.key;$('#priceIn').value=cfg.price;$('#consIn').value=cfg.cons;$('#curIn').value=cfg.cur;dlg.showModal()}
 $('#setBtn').onclick=openSettings;

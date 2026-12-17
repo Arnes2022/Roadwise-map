@@ -1,5 +1,5 @@
 /* Roadwise service worker: offline app shell + map tiles */
-const V='rw-shell-v3',RT='rw-runtime';
+const V='rw-shell-v4',RT='rw-runtime';
 const SHELL=['./','./index.html','./manifest.json','./icon.svg','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 const NET_FIRST=/^https:\/\/tiles\.openfreemap\.org\/(styles\/[^/]+$|planet$)/;
 const CACHE_FIRST=/^https:\/\/(tiles\.openfreemap\.org\/(planet|natural_earth|fonts|sprites)\/|server\.arcgisonline\.com\/|s3\.amazonaws\.com\/elevation-tiles-prod\/|unpkg\.com\/|fonts\.(googleapis|gstatic)\.com\/)/;
