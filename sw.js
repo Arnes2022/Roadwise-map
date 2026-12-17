@@ -3,7 +3,7 @@ const V='rw-shell-v3',RT='rw-runtime';
 const SHELL=['./','./index.html','./manifest.json','./icon.svg','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 const NET_FIRST=/^https:\/\/tiles\.openfreemap\.org\/(styles\/[^/]+$|planet$)/;
 const CACHE_FIRST=/^https:\/\/(tiles\.openfreemap\.org\/(planet|natural_earth|fonts|sprites)\/|server\.arcgisonline\.com\/|s3\.amazonaws\.com\/elevation-tiles-prod\/|unpkg\.com\/|fonts\.(googleapis|gstatic)\.com\/)/;
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('rw-shell-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;

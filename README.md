@@ -6,6 +6,10 @@ A one-file web app (`index.html`). Open it in Chrome, Edge, Firefox or Safari. N
 - **Map, Satellite and Night views**, plus a **3D button** that tilts the map with real mountains and 3D buildings.
 - **Preview your drive in 3D**: fly along the route before you leave.
 - Remembers your recent places, with quick tips for first-time users.
+- **Works offline**: the app opens without internet. Save the map on screen or along a route (Offline tab), and your last route with its directions stays available.
+- **Favourite routes** (☆ on a route) are always kept on the device, and their map is downloaded for offline use.
+- **Suggestions**: the home screen suggests your favourites, your last trip, and trips you make often or usually make at this time of day.
+- **Install it** like an app: in Chrome use "Install app", or on iPhone use Share, then "Add to Home Screen".
 - Search places, or right-click / long-press the map for "directions from/to here". Drag pins to adjust.
 - Up to 3 routes compared side by side: time, arrival, traffic delay, distance, fuel litres, fuel cost and CO₂.
 - Live traffic flow on the map, live incidents (crashes, closures, roadworks) and jams highlighted on your route *(needs a free TomTom key)*.

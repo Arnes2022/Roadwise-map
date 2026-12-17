@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b6bcb">
 <link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Roadwise maps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -738,7 +739,6 @@ async function renderOffline(){
 function netState(){const on=navigator.onLine;$('#offBanner').style.display=on?'none':'block';renderOffline()}
 addEventListener('online',()=>{netState();toast('Back online')});addEventListener('offline',netState);
 $$('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p==='offline')renderOffline()}));
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* start: offline -> show last route; online -> home with suggestions */
 {const last=store.get('last',null);
